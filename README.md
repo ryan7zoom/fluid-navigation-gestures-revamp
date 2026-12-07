@@ -26,6 +26,7 @@ The original app relied on Android's "overscan" feature to hide the system navig
 | **Color dialog errors are shown** | If the color dialog fails to open, an error message is shown instead of nothing happening. |
 | **Dark mode and light mode colors** | Primary and accent colors are now saved separately for dark and light mode. |
 | **Automatic theme switching** | The app follows your system theme and switches colors on its own, with no restart. |
+| **Landscape edges stay on the screen sides** | "Rotate triggers" is now on by default, so in landscape the edge zones stay on the left and right of the screen instead of along the top and bottom, where they blocked the quick settings panel. |
 | **Keyboard no longer blocked** | "Move triggers away from keyboard" now works on modern Android. Edge zones stop above the keyboard, so you can raise the sensitivity without blocking the keys next to the edges. |
 
 ## Dark mode and light mode colors
@@ -55,6 +56,12 @@ To use it:
 2. Raise the sensitivity as high as you like.
 
 While the keyboard is open, the edge zones stop above it. Swiping back from the edges above the keyboard still works, and the keyboard keys are fully usable.
+
+## Landscape fix
+
+With **Rotate triggers** off, the edge zones stay on the phone's physical sides. In landscape that puts them along the top and bottom of the screen, which blocks pulling down the quick settings panel while watching a video.
+
+**Rotate triggers** is now on by default, so the zones follow the screen sides. You can change it in the app under Advanced. If you restore a backup made with an older version, check that the setting is on.
 
 ## What works
 
@@ -168,6 +175,7 @@ All changes are in the `patches/` folder, made against the decoded app with [apk
 1. `fng-fixes.patch`: edge back swipe, color pickers, independent colors, color dialog errors
 2. `fng-darkmode.patch`: dark and light mode colors
 3. `fng-keyboard.patch`: keyboard detection
+4. `fng-rotation.patch`: Rotate triggers on by default
 
 ```
 apktool d FluidNavigationGesture-arm64.apk -o src
@@ -175,6 +183,7 @@ cd src
 patch -p1 < ../patches/fng-fixes.patch
 patch -p1 < ../patches/fng-darkmode.patch
 patch -p1 < ../patches/fng-keyboard.patch
+patch -p1 < ../patches/fng-rotation.patch
 cd ..
 apktool b src -o patched.apk
 zipalign -p 4 patched.apk aligned.apk
@@ -189,7 +198,7 @@ The files that changed:
 - `ui/g/c/v.smali`: color rows now get a click listener
 - `ui/g/b/j0$j$b.smali`: picking a primary color no longer overwrites the accent color
 - `ui/g/b/k$d$b.smali`: shows an error message if the color dialog fails to open
-- `utils/preferences/h.smali`: primary and accent colors are read and saved per theme (dark or light)
+- `utils/preferences/h.smali`: primary and accent colors are read and saved per theme (dark or light), and Rotate triggers defaults to on
 - `services/b$x0.smali`: the animations update when a dark mode color is changed
 - `services/b.smali`: the animations update when the system theme changes
 - `services/d/a.smali`: the keyboard is detected through the accessibility service
@@ -201,6 +210,7 @@ The files that changed:
 Pull requests are welcome. Ideas that would help most:
 
 - A working way to disable the bottom gesture
+- Making the edge zones usable in the recents screen without covering the neighboring app cards
 - Letting slightly diagonal swipes from the edge count as back swipes
 - A built-in permission-grant helper
 - Testing on more phones
