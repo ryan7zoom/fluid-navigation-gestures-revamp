@@ -26,6 +26,7 @@ The original app relied on Android's "overscan" feature to hide the system navig
 | **Color dialog errors are shown** | If the color dialog fails to open, an error message is shown instead of nothing happening. |
 | **Dark mode and light mode colors** | Primary and accent colors are now saved separately for dark and light mode. |
 | **Automatic theme switching** | The app follows your system theme and switches colors on its own, with no restart. |
+| **Keyboard no longer blocked** | "Move triggers away from keyboard" now works on modern Android. Edge zones stop above the keyboard, so you can raise the sensitivity without blocking the keys next to the edges. |
 
 ## Dark mode and light mode colors
 
@@ -42,12 +43,26 @@ Now each theme has its own pair:
 - The Primary color and Accent color pickers edit the theme that is currently active. Change the system theme and open the picker again to set the other one.
 - Your colors from older versions are kept as the light mode colors.
 
+## Keyboard fix
+
+A wider edge zone (higher sensitivity) makes swiping easier, but it also covers the outer keys of the keyboard (Q, P, the mic and emoji buttons), and taps on them were treated as swipes.
+
+The app already had a **Move triggers away from keyboard** option, but it could not detect the keyboard on modern Android, so it did nothing. The keyboard is now detected through the accessibility service.
+
+To use it:
+
+1. Open the app and turn on **Move triggers away from keyboard**.
+2. Raise the sensitivity as high as you like.
+
+While the keyboard is open, the edge zones stop above it. Swiping back from the edges above the keyboard still works, and the keyboard keys are fully usable.
+
 ## What works
 
 - Left and right edge gestures with fluid animations (tested on Nothing OS, Android 16)
 - Primary and accent color pickers
 - Separate colors for dark and light mode, switching with the system theme
 - Hide-navigation toggle that turns off the system edge-back swipe
+- Keyboard detection, so the edge zones never cover the keys
 
 ## What does NOT work (yet)
 
@@ -152,12 +167,14 @@ All changes are in the `patches/` folder, made against the decoded app with [apk
 
 1. `fng-fixes.patch`: edge back swipe, color pickers, independent colors, color dialog errors
 2. `fng-darkmode.patch`: dark and light mode colors
+3. `fng-keyboard.patch`: keyboard detection
 
 ```
 apktool d FluidNavigationGesture-arm64.apk -o src
 cd src
 patch -p1 < ../patches/fng-fixes.patch
 patch -p1 < ../patches/fng-darkmode.patch
+patch -p1 < ../patches/fng-keyboard.patch
 cd ..
 apktool b src -o patched.apk
 zipalign -p 4 patched.apk aligned.apk
@@ -175,12 +192,16 @@ The files that changed:
 - `utils/preferences/h.smali`: primary and accent colors are read and saved per theme (dark or light)
 - `services/b$x0.smali`: the animations update when a dark mode color is changed
 - `services/b.smali`: the animations update when the system theme changes
+- `services/d/a.smali`: the keyboard is detected through the accessibility service
+- `services/b$q.smali`: gives the keyboard detector the accessibility service
+- `res/xml/accessibility_config.xml`: lets the service see the keyboard window
 
 ## Contributing
 
 Pull requests are welcome. Ideas that would help most:
 
 - A working way to disable the bottom gesture
+- Letting slightly diagonal swipes from the edge count as back swipes
 - A built-in permission-grant helper
 - Testing on more phones
 
