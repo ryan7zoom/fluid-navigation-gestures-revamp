@@ -1,0 +1,12 @@
+diff -ruN -x apktool.yml base2/smali/com/fb/fluid/utils/preferences/h.smali clean/smali/com/fb/fluid/utils/preferences/h.smali
+--- a/smali/com/fb/fluid/utils/preferences/h.smali	2026-12-07 08:58:05.837828145 +0000
++++ a/smali/com/fb/fluid/utils/preferences/h.smali	2026-12-07 09:27:03.019013917 +0000
+@@ -1271,7 +1271,7 @@
+ 
+     const-string v0, "rotate_actions"
+ 
+-    const/4 v1, 0x0
++    const/4 v1, 0x1
+ 
+     invoke-virtual {p0, v0, v1}, Lcom/fb/fluid/utils/preferences/d;->a(Ljava/lang/String;Z)Z
+ 
