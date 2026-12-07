@@ -1,0 +1,222 @@
+diff -ruN -x apktool.yml v4src/smali/com/fb/fluid/services/b$x0.smali src/smali/com/fb/fluid/services/b$x0.smali
+--- a/smali/com/fb/fluid/services/b$x0.smali	2026-12-07 03:42:10.709054728 +0000
++++ a/smali/com/fb/fluid/services/b$x0.smali	2026-12-07 03:41:12.843749052 +0000
+@@ -445,6 +445,28 @@
+ 
+     goto :goto_5
+ 
++    :sswitch_pd
++    const-string p1, "primary_color_dark"
++
++    invoke-virtual {p2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p1
++
++    if-eqz p1, :cond_4
++
++    goto/16 :goto_7
++
++    :sswitch_ad
++    const-string p1, "accent_color_dark"
++
++    invoke-virtual {p2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p1
++
++    if-eqz p1, :cond_4
++
++    goto/16 :goto_7
++
+     :sswitch_d
+     const-string p1, "primary_color"
+ 
+@@ -677,6 +699,7 @@
+     .sparse-switch
+         -0x6fe9e822 -> :sswitch_15
+         -0x62d9fe34 -> :sswitch_14
++        -0x51388ed1 -> :sswitch_pd
+         -0x4700f852 -> :sswitch_13
+         -0x43da6fe7 -> :sswitch_12
+         -0x2f3ca234 -> :sswitch_11
+@@ -690,6 +713,7 @@
+         0x188c315d -> :sswitch_9
+         0x1cb8f77a -> :sswitch_8
+         0x268b48f5 -> :sswitch_7
++        0x2ea23d67 -> :sswitch_ad
+         0x43a24b0d -> :sswitch_6
+         0x45180f5c -> :sswitch_5
+         0x5d7fa47f -> :sswitch_4
+diff -ruN -x apktool.yml v4src/smali/com/fb/fluid/services/b.smali src/smali/com/fb/fluid/services/b.smali
+--- a/smali/com/fb/fluid/services/b.smali	2026-12-07 03:42:10.724114258 +0000
++++ a/smali/com/fb/fluid/services/b.smali	2026-12-07 03:41:36.148580419 +0000
+@@ -3260,7 +3260,7 @@
+ .end method
+ 
+ .method public onConfigurationChanged(Landroid/content/res/Configuration;)V
+-    .locals 1
++    .locals 3
+ 
+     const-string v0, "newConfig"
+ 
+@@ -3282,6 +3282,21 @@
+ 
+     invoke-virtual {p1, v0}, Lcom/fb/fluid/l/t/b;->a(Ljava/lang/Object;)V
+ 
++    iget-object v1, p0, Lcom/fb/fluid/services/b;->a0:Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;
++
++    if-eqz v1, :fng_skip
++
++    const/4 v2, 0x0
++
++    const-string v0, "primary_color"
++
++    :try_start_fng
++    invoke-interface {v1, v2, v0}, Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;->onSharedPreferenceChanged(Landroid/content/SharedPreferences;Ljava/lang/String;)V
++    :try_end_fng
++    .catch Ljava/lang/Throwable; {:try_start_fng .. :try_end_fng} :catch_fng
++
++    :catch_fng
++    :fng_skip
+     return-void
+ .end method
+ 
+diff -ruN -x apktool.yml v4src/smali/com/fb/fluid/utils/preferences/h.smali src/smali/com/fb/fluid/utils/preferences/h.smali
+--- a/smali/com/fb/fluid/utils/preferences/h.smali	2026-12-07 03:42:11.209330121 +0000
++++ a/smali/com/fb/fluid/utils/preferences/h.smali	2026-12-07 03:41:24.457237138 +0000
+@@ -441,10 +441,22 @@
+ .end method
+ 
+ .method public final c(I)V
+-    .locals 1
++    .locals 2
++
++    invoke-virtual {p0}, Lcom/fb/fluid/utils/preferences/h;->fngDark()Z
++
++    move-result v0
++
++    if-eqz v0, :fng_light
++
++    const-string v0, "accent_color_dark"
++
++    goto :fng_go
+ 
++    :fng_light
+     const-string v0, "accent_color"
+ 
++    :fng_go
+     invoke-virtual {p0, v0, p1}, Lcom/fb/fluid/utils/preferences/d;->b(Ljava/lang/String;I)V
+ 
+     return-void
+@@ -485,10 +497,22 @@
+ .end method
+ 
+ .method public final d(I)V
+-    .locals 1
++    .locals 2
++
++    invoke-virtual {p0}, Lcom/fb/fluid/utils/preferences/h;->fngDark()Z
++
++    move-result v0
++
++    if-eqz v0, :fng_light
++
++    const-string v0, "primary_color_dark"
+ 
++    goto :fng_go
++
++    :fng_light
+     const-string v0, "primary_color"
+ 
++    :fng_go
+     invoke-virtual {p0, v0, p1}, Lcom/fb/fluid/utils/preferences/d;->b(Ljava/lang/String;I)V
+ 
+     return-void
+@@ -515,12 +539,26 @@
+ .end method
+ 
+ .method public final e()I
+-    .locals 2
++    .locals 3
++
++    invoke-virtual {p0}, Lcom/fb/fluid/utils/preferences/h;->fngDark()Z
++
++    move-result v0
++
++    if-eqz v0, :fng_light
+ 
++    const-string v0, "accent_color_dark"
++
++    const/high16 v1, -0x1000000
++
++    goto :fng_go
++
++    :fng_light
+     const-string v0, "accent_color"
+ 
+     const/4 v1, -0x1
+ 
++    :fng_go
+     invoke-virtual {p0, v0, v1}, Lcom/fb/fluid/utils/preferences/d;->a(Ljava/lang/String;I)I
+ 
+     move-result v0
+@@ -559,12 +597,26 @@
+ .end method
+ 
+ .method public final f()I
+-    .locals 2
++    .locals 3
++
++    invoke-virtual {p0}, Lcom/fb/fluid/utils/preferences/h;->fngDark()Z
+ 
++    move-result v0
++
++    if-eqz v0, :fng_light
++
++    const-string v0, "primary_color_dark"
++
++    const/4 v1, -0x1
++
++    goto :fng_go
++
++    :fng_light
+     const-string v0, "primary_color"
+ 
+     const/high16 v1, -0x1000000
+ 
++    :fng_go
+     invoke-virtual {p0, v0, v1}, Lcom/fb/fluid/utils/preferences/d;->a(Ljava/lang/String;I)I
+ 
+     move-result v0
+@@ -1227,3 +1279,32 @@
+ 
+     return v0
+ .end method
++
++.method public final fngDark()Z
++    .locals 2
++
++    invoke-static {}, Landroid/content/res/Resources;->getSystem()Landroid/content/res/Resources;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
++
++    move-result-object v0
++
++    iget v0, v0, Landroid/content/res/Configuration;->uiMode:I
++
++    and-int/lit8 v0, v0, 0x30
++
++    const/16 v1, 0x20
++
++    if-ne v0, v1, :fng_no
++
++    const/4 v0, 0x1
++
++    return v0
++
++    :fng_no
++    const/4 v0, 0x0
++
++    return v0
++.end method

@@ -1,0 +1,168 @@
+diff -ruN w0/smali/com/fb/fluid/ui/g/b/j0$j$b.smali work/smali/com/fb/fluid/ui/g/b/j0$j$b.smali
+--- w0/smali/com/fb/fluid/ui/g/b/j0$j$b.smali	2026-12-07 03:01:24.409009768 +0000
++++ work/smali/com/fb/fluid/ui/g/b/j0$j$b.smali	2026-12-06 17:42:45.402160306 +0000
+@@ -144,7 +144,7 @@
+ 
+     move-result p2
+ 
+-    invoke-virtual {p1, p2}, Lcom/fb/fluid/utils/preferences/h;->c(I)V
++    # FNG-fix: do not overwrite the user's accent color
+ 
+     iget-object p1, p0, Lcom/fb/fluid/ui/g/b/j0$j$b;->g:Lcom/fb/fluid/ui/g/b/j0$j;
+ 
+diff -ruN w0/smali/com/fb/fluid/ui/g/b/k$d$b.smali work/smali/com/fb/fluid/ui/g/b/k$d$b.smali
+--- w0/smali/com/fb/fluid/ui/g/b/k$d$b.smali	2026-12-07 03:01:24.424437668 +0000
++++ work/smali/com/fb/fluid/ui/g/b/k$d$b.smali	2026-12-07 03:01:25.413511592 +0000
+@@ -69,6 +69,8 @@
+ 
+     invoke-static {p1, v0}, Lkotlin/x/d/k;->b(Ljava/lang/Object;Ljava/lang/String;)V
+ 
++    :try_start_t
++
+     new-instance v0, Lc/a/a/c;
+ 
+     iget-object v1, p0, Lcom/fb/fluid/ui/g/b/k$d$b;->g:Lcom/fb/fluid/ui/g/b/k$d;
+@@ -150,8 +152,67 @@
+     invoke-static/range {v1 .. v6}, Lc/a/a/c;->b(Lc/a/a/c;Ljava/lang/Integer;Ljava/lang/CharSequence;Lkotlin/x/c/b;ILjava/lang/Object;)Lc/a/a/c;
+ 
+     invoke-virtual {v0}, Lc/a/a/c;->show()V
++    :try_end_t
++    .catch Ljava/lang/Throwable; {:try_start_t .. :try_end_t} :catch_t
+ 
+     const/4 p1, 0x1
+ 
+     return p1
++
++    :catch_t
++    move-exception v0
++
++    invoke-static {v0}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
++
++    move-result-object v0
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "FNG color dialog error: "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {p0, v0}, Lcom/fb/fluid/ui/g/b/k$d$b;->ft(Ljava/lang/String;)V
++
++    const/4 p1, 0x1
++
++    return p1
++.end method
++
++.method public final ft(Ljava/lang/String;)V
++    .locals 3
++
++    :try_start_f
++    iget-object v0, p0, Lcom/fb/fluid/ui/g/b/k$d$b;->g:Lcom/fb/fluid/ui/g/b/k$d;
++
++    iget-object v0, v0, Lcom/fb/fluid/ui/g/b/k$d;->g:Lcom/fb/fluid/ui/g/b/k;
++
++    invoke-virtual {v0}, Landroidx/fragment/app/Fragment;->x0()Landroidx/fragment/app/d;
++
++    move-result-object v0
++
++    const/4 v1, 0x1
++
++    invoke-static {v0, p1, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
++
++    const-string v2, "FNG"
++
++    invoke-static {v2, p1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;)I
++    :try_end_f
++    .catch Ljava/lang/Throwable; {:try_start_f .. :try_end_f} :catch_f
++
++    :catch_f
++    return-void
+ .end method
+diff -ruN w0/smali/com/fb/fluid/ui/g/b/u$f$b.smali work/smali/com/fb/fluid/ui/g/b/u$f$b.smali
+--- w0/smali/com/fb/fluid/ui/g/b/u$f$b.smali	2026-12-07 03:01:24.494372962 +0000
++++ work/smali/com/fb/fluid/ui/g/b/u$f$b.smali	2026-12-06 17:42:45.402422439 +0000
+@@ -68,7 +68,7 @@
+ .end method
+ 
+ .method public final a(Lcom/fb/fluid/ui/g/c/t;Z)V
+-    .locals 4
++    .locals 6
+     .annotation system Ldalvik/annotation/Signature;
+         value = {
+             "(",
+@@ -96,6 +96,40 @@
+     const-string v1, "immersive.none=*"
+ 
+     :goto_0
++    :try_start_s
++    iget-object v4, p0, Lcom/fb/fluid/ui/g/b/u$f$b;->g:Lcom/fb/fluid/ui/g/b/u$f;
++
++    iget-object v4, v4, Lcom/fb/fluid/ui/g/b/u$f;->g:Lcom/fb/fluid/ui/g/b/u;
++
++    invoke-static {v4}, Lcom/fb/fluid/ui/g/b/u;->d(Lcom/fb/fluid/ui/g/b/u;)Landroid/app/Application;
++
++    move-result-object v4
++
++    invoke-virtual {v4}, Landroid/app/Application;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v4
++
++    if-eqz p2, :cond_s0
++
++    const/4 v5, 0x0
++
++    goto :goto_s
++
++    :cond_s0
++    const/high16 v5, 0x3f800000    # 1.0f
++
++    :goto_s
++    const-string v2, "back_gesture_inset_scale_left"
++
++    invoke-static {v4, v2, v5}, Landroid/provider/Settings$Secure;->putFloat(Landroid/content/ContentResolver;Ljava/lang/String;F)Z
++
++    const-string v2, "back_gesture_inset_scale_right"
++
++    invoke-static {v4, v2, v5}, Landroid/provider/Settings$Secure;->putFloat(Landroid/content/ContentResolver;Ljava/lang/String;F)Z
++    :try_end_s
++    .catch Ljava/lang/Exception; {:try_start_s .. :try_end_s} :catch_s
++
++    :catch_s
+     iget-object v2, p0, Lcom/fb/fluid/ui/g/b/u$f$b;->g:Lcom/fb/fluid/ui/g/b/u$f;
+ 
+     iget-object v2, v2, Lcom/fb/fluid/ui/g/b/u$f;->g:Lcom/fb/fluid/ui/g/b/u;
+diff -ruN w0/smali/com/fb/fluid/ui/g/c/v.smali work/smali/com/fb/fluid/ui/g/c/v.smali
+--- w0/smali/com/fb/fluid/ui/g/c/v.smali	2026-12-07 03:01:24.548950847 +0000
++++ work/smali/com/fb/fluid/ui/g/c/v.smali	2026-12-07 03:01:08.731919196 +0000
+@@ -293,7 +293,7 @@
+ 
+     if-nez v0, :cond_4
+ 
+-    if-nez p1, :cond_5
++    # FNG-fix: also attach click handler when only the row func is set (color rows)
+ 
+     :cond_4
+     new-instance v8, Lcom/fb/fluid/ui/g/c/v$b;
+--- w0/apktool.yml	2026-12-07 03:01:25.376533273 +0000
++++ work/apktool.yml	2026-12-07 03:01:08.736615336 +0000
+@@ -13,7 +13,7 @@
+   renameManifestPackage: null
+ versionInfo:
+   versionCode: 185
+-  versionName: 2.0-beta19-diy
++  versionName: 2.0-fix4
+ resourcesAreCompressed: false
+ sharedLibrary: false
+ sparseResources: false
